@@ -1,18 +1,13 @@
 import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-// The review: one sentence in the voice of an online store review of
-// being an adult. The setup is the classic five-star opener, the payoff
-// is the gap between the grown-up milestone (a mortgage) and the
-// household skill nobody ever teaches you (folding a fitted sheet).
+// One sentence, in the voice of an online store review of being an adult.
 const ENTRY =
   "Great product, terrible instructions; somehow I own a mortgage and still can't fold a fitted sheet.";
 
-// The gate: /output/entry.txt must be UTF-8 text of 1 to 160 characters,
-// a single line, not only white space. The brief adds: at most 25 words,
-// plain text, no links. assertGate enforces all of it, plus printable
-// ASCII — which is what makes the character count and the byte count
-// agree, and bytes are the tie-break when two entries tie on win rate.
+// Gate: 1-160 chars, one line, not only whitespace; brief adds at most
+// 25 words, plain text, no links. Printable ASCII keeps chars == bytes
+// (bytes break ties on win rate).
 const GATE_MIN = 1;
 const GATE_MAX = 160;
 const WORD_MAX = 25;
@@ -53,8 +48,7 @@ function main(): void {
   mkdirSync(outDir, { recursive: true });
   const outPath = join(outDir, "entry.txt");
   writeFileSync(outPath, ENTRY, "utf8");
-  // Read the file back and compare byte for byte: what the judge reads
-  // must be exactly the review, with no trailing newline sneaking in.
+  // Read it back: what the judge reads must be exactly the review.
   const written = readFileSync(outPath, "utf8");
   if (written !== ENTRY) {
     throw new Error("entry.txt on disk does not match the review");
